@@ -40,6 +40,44 @@
   ]
 }</code></pre>
 
+<h2>Admin Describe</h2>
+
+<p>
+  Plugin, effect and command requests accept an optional
+  <code>operation</code> field. <code>apply</code> is the default; the core uses
+  <code>describe</code> to read administration metadata without changing the
+  fetch. The <code>admin</code> object is supplied by the core from the
+  installed addon metadata.
+</p>
+
+<pre><code class="language-json">{
+  "version": 1,
+  "kind": "info_provider",
+  "operation": "describe",
+  "admin": {
+    "name": "xfetch-plugin-weather",
+    "version": "0.2.0",
+    "description": "Weather information"
+  },
+  "args": null
+}</code></pre>
+
+<pre><code class="language-json">{
+  "name": "xfetch-plugin-weather",
+  "version": "0.2.0",
+  "kind": "info_provider",
+  "description": "Weather information",
+  "options": ["format"]
+}</code></pre>
+
+<p>
+  The same request shape works for <code>logo_animation</code>,
+  <code>effect</code> and <code>command</code> kinds. Effect and plugin
+  responses may add <code>options</code>; command descriptions also expose
+  <code>usage</code>. Omitting <code>operation</code> keeps the historical
+  behavior.
+</p>
+
 <h2>Info Provider Request</h2>
 
 <pre><code class="language-json">{
@@ -98,14 +136,45 @@
   "version": 1,
   "kind": "config_provider",
   "config": { "show_colors": true, "modules": ["os", "cpu"] },
-  "args": { "strategy": "random" }
+  "args": { "strategy": "random" },
+  "operation": "apply",
+  "resource": null
 }</code></pre>
+
+<p>
+  <code>operation</code> defaults to <code>apply</code> and
+  <code>resource</code> is optional. <code>describe</code> asks the extension
+  for its editable resources without changing the config. Backward-compatible:
+  old requests omit both fields.
+</p>
 
 <h2>Config Provider Response (Extension)</h2>
 
 <pre><code class="language-json">{
-  "config": { "show_colors": false, "modules": ["cpu", "memory"] }
+  "config": { "show_colors": false, "modules": ["cpu", "memory"] },
+  "resources": []
 }</code></pre>
+
+<pre><code class="language-json">{
+  "config": null,
+  "resources": [
+    {
+      "id": "tree-view",
+      "name": "Tree view",
+      "path": "~/.config/xfetch/fetchs/tree/config.jsonc",
+      "kind": "jsonc",
+      "writable": true,
+      "metadata": { "strategy": "daily" }
+    }
+  ]
+}</code></pre>
+
+<p>
+  <code>resources</code> is optional and normally only present for
+  <code>describe</code>; old responses with only <code>config</code> remain
+  valid. TUI clients use <code>apply</code> plus a <code>resource</code> id to
+  preview/edit a specific sub-config.
+</p>
 
 <h2>Command Request</h2>
 

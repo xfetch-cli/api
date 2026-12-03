@@ -13,6 +13,7 @@
   <li>Response: plain text on stdout, one field per line.</li>
   <li>Diagnostics: stderr only.</li>
   <li>Exit code: <code>0</code> on success; non-zero on failure.</li>
+  <li>Admin: <code>operation: "describe"</code> returns JSON metadata instead of text.</li>
 </ul>
 
 <pre><code class="language-json">{
@@ -76,6 +77,16 @@ fn main() {
   Native command addons can read positional arguments from
   <code>std::env::args().skip(1)</code> and write text to stdout. The core also
   sends the JSON request on stdin, so a native command may use either form.
+</p>
+
+<h2>Admin Describe</h2>
+
+<p>
+  <code>read_command_request()</code> automatically answers
+  <code>operation: "describe"</code> with
+  <code>{name, version, kind, description, usage, options}</code>. Commands that
+  only use <code>read_command_args_or_default()</code>, like the example above,
+  get this behavior from the shared parser.
 </p>
 
 <h2>Output Conventions</h2>

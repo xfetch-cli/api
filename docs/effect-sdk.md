@@ -18,6 +18,7 @@
   <li><code>EffectFrame</code></li>
   <li><code>EffectRequest</code></li>
   <li><code>EffectResponse</code></li>
+  <li><code>EffectOperation</code>, <code>EffectDescription</code>, <code>AdminInfo</code></li>
 </ul>
 
 <h2>Entrypoints</h2>
@@ -26,6 +27,12 @@
   <li><code>read_effect_request()</code></li>
   <li><code>write_effect_frames()</code></li>
 </ul>
+
+<p>
+  <code>read_effect_request()</code> answers admin
+  <code>operation: "describe"</code> automatically; effect code keeps handling
+  only the normal frame-generation path.
+</p>
 
 <h2>Error Handling</h2>
 

@@ -17,6 +17,51 @@ pub const COMMAND_PROTOCOL_VERSION: u32 = 1;
 pub const KIND_COMMAND: &str = "command";
 
 /// One command invocation sent by the core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum CommandOperation {
+    #[default]
+    Apply,
+    Describe,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
+pub struct AdminInfo {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct CommandDescription {
+    pub name: String,
+    pub version: String,
+    pub kind: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub usage: String,
+    #[serde(default)]
+    pub options: Vec<String>,
+}
+
+impl CommandDescription {
+    pub fn new(
+        name: impl Into<String>,
+        version: impl Into<String>,
+        description: impl Into<String>,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            version: version.into(),
+            kind: KIND_COMMAND.to_string(),
+            description: description.into(),
+            usage: String::new(),
+            options: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CommandRequest {
     #[serde(default = "default_version")]
@@ -31,6 +76,10 @@ pub struct CommandRequest {
     pub cwd: Option<String>,
     #[serde(default)]
     pub env: BTreeMap<String, String>,
+    #[serde(default)]
+    pub operation: CommandOperation,
+    #[serde(default)]
+    pub admin: Option<AdminInfo>,
 }
 
 impl CommandRequest {
@@ -53,7 +102,30 @@ pub fn read_command_request() -> Result<CommandRequest, String> {
     std::io::stdin()
         .read_to_string(&mut input)
         .map_err(|err| format!("failed to read command request: {err}"))?;
-    parse_command_request(&input)
+    let request = parse_command_request(&input)?;
+    if request.operation == CommandOperation::Describe {
+        let mut description = CommandDescription::new(
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.name.clone())
+                .unwrap_or_default(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.version.clone())
+                .unwrap_or_default(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.description.clone())
+                .unwrap_or_default(),
+        );
+        description.usage = request.command.clone();
+        write_command_description(&description)?;
+        std::process::exit(0);
+    }
+    Ok(request)
 }
 
 /// Parses one command request from a string.
@@ -135,4 +207,34 @@ mod tests {
         );
         assert_eq!(format_lines(&[]), "");
     }
+}
+
+/// Writes a command description as one JSON object.
+pub fn write_command_description(description: &CommandDescription) -> Result<(), String> {
+    let body = serde_json::to_vec(description).map_err(|err| format!("serialize: {err}"))?;
+    let mut stdout = std::io::stdout();
+    stdout
+        .write_all(&body)
+        .map_err(|err| format!("failed to write command description: {err}"))?;
+    stdout.flush().map_err(|err| format!("flush: {err}"))
+}
+
+/// Answers a `describe` request using the addon's Cargo metadata.
+#[macro_export]
+macro_rules! describe_if_requested {
+    ($request:expr, $usage:expr) => {
+        if $request.operation == $crate::CommandOperation::Describe {
+            let mut description = $crate::CommandDescription::new(
+                env!("CARGO_PKG_NAME"),
+                env!("CARGO_PKG_VERSION"),
+                env!("CARGO_PKG_DESCRIPTION"),
+            );
+            description.usage = $usage.to_string();
+            if let Err(err) = $crate::write_command_description(&description) {
+                eprintln!("{}", err);
+                std::process::exit(1);
+            }
+            return;
+        }
+    };
 }
