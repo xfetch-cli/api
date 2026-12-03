@@ -179,36 +179,6 @@ pub fn write_command_lines(lines: &[String]) -> Result<(), String> {
     write_command_text(&format_lines(lines))
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn parses_a_command_request() {
-        let request = parse_command_request(
-            r#"{"version":1,"kind":"command","command":"github","args":["owner/repo"]}"#,
-        )
-        .expect("request");
-        assert_eq!(request.command, "github");
-        assert_eq!(request.args, vec!["owner/repo"]);
-    }
-
-    #[test]
-    fn rejects_unknown_kinds() {
-        let error = parse_command_request(r#"{"version":1,"kind":"effect"}"#).unwrap_err();
-        assert!(error.contains("unsupported"));
-    }
-
-    #[test]
-    fn formats_lines_with_a_trailing_newline() {
-        assert_eq!(
-            format_lines(&["repo: x".to_string(), "author: y".to_string()]),
-            "repo: x\nauthor: y\n"
-        );
-        assert_eq!(format_lines(&[]), "");
-    }
-}
-
 /// Writes a command description as one JSON object.
 pub fn write_command_description(description: &CommandDescription) -> Result<(), String> {
     let body = serde_json::to_vec(description).map_err(|err| format!("serialize: {err}"))?;
@@ -237,4 +207,34 @@ macro_rules! describe_if_requested {
             return;
         }
     };
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_a_command_request() {
+        let request = parse_command_request(
+            r#"{"version":1,"kind":"command","command":"github","args":["owner/repo"]}"#,
+        )
+        .expect("request");
+        assert_eq!(request.command, "github");
+        assert_eq!(request.args, vec!["owner/repo"]);
+    }
+
+    #[test]
+    fn rejects_unknown_kinds() {
+        let error = parse_command_request(r#"{"version":1,"kind":"effect"}"#).unwrap_err();
+        assert!(error.contains("unsupported"));
+    }
+
+    #[test]
+    fn formats_lines_with_a_trailing_newline() {
+        assert_eq!(
+            format_lines(&["repo: x".to_string(), "author: y".to_string()]),
+            "repo: x\nauthor: y\n"
+        );
+        assert_eq!(format_lines(&[]), "");
+    }
 }

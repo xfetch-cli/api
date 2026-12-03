@@ -8,7 +8,7 @@
 </p>
 
 <p>
-  The current release line is <strong>0.3.1</strong>. It keeps the JSON
+  The current release line is <strong>0.3.2</strong>. It keeps the JSON
   protocol at version <code>1</code> and the WIT at
   <code>xfetch:runtime@0.1.0</code>; the changes are additive.
 </p>
