@@ -14,8 +14,16 @@
 
 <h2>Workflow</h2>
 
+<p>
+  <strong>All contributions must target the <code>dev</code> branch.</strong>
+  Fork the repository, check out <code>dev</code>, and open the pull request
+  against <code>xfetch-cli/api:dev</code>. <code>main</code> is the release
+  branch; pull requests opened against <code>main</code> will not be merged.
+</p>
+
+
 <ol>
-  <li>Fork the repository and create a feature branch.</li>
+  <li>Fork the repository, clone your fork and check out the <code>dev</code> branch.</li>
   <li>Make your changes in the relevant crate under <code>crates/&lt;name&gt;/</code>.</li>
   <li>
     Run the full CI locally before opening the PR:
