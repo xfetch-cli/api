@@ -30,6 +30,52 @@ impl PluginKind {
     }
 }
 
+/// Operation requested by the core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum PluginOperation {
+    #[default]
+    Apply,
+    Describe,
+}
+
+/// Core-supplied metadata for admin describe calls.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct AdminInfo {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+}
+
+/// Administrative metadata returned by a plugin.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct PluginDescription {
+    pub name: String,
+    pub version: String,
+    pub kind: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub options: Vec<String>,
+}
+
+impl PluginDescription {
+    pub fn new(
+        name: impl Into<String>,
+        version: impl Into<String>,
+        kind: impl Into<String>,
+        description: impl Into<String>,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            version: version.into(),
+            kind: kind.into(),
+            description: description.into(),
+            options: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EmptyArgs {}
 
@@ -75,6 +121,10 @@ pub struct LogoAnimationRequest {
     pub frames: Option<Vec<Vec<String>>>,
     #[serde(default)]
     pub args: LogoAnimationArgs,
+    #[serde(default)]
+    pub operation: PluginOperation,
+    #[serde(default)]
+    pub admin: Option<AdminInfo>,
 }
 
 impl LogoAnimationRequest {
@@ -89,6 +139,8 @@ impl LogoAnimationRequest {
             lines,
             frames,
             args,
+            operation: PluginOperation::Apply,
+            admin: None,
         }
     }
 
@@ -125,6 +177,10 @@ pub struct InfoPluginRequest {
     pub version: u32,
     pub kind: String,
     pub args: Option<Value>,
+    #[serde(default)]
+    pub operation: PluginOperation,
+    #[serde(default)]
+    pub admin: Option<AdminInfo>,
 }
 
 impl InfoPluginRequest {
@@ -133,6 +189,8 @@ impl InfoPluginRequest {
             version: PROTOCOL_VERSION,
             kind: KIND_INFO_PROVIDER.to_string(),
             args,
+            operation: PluginOperation::Apply,
+            admin: None,
         }
     }
 
@@ -251,6 +309,8 @@ mod tests {
             lines: Vec::new(),
             frames: None,
             args: LogoAnimationArgs::default(),
+            operation: PluginOperation::Apply,
+            admin: None,
         };
 
         assert!(matches!(

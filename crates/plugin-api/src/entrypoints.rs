@@ -4,6 +4,7 @@ use crate::protocol::{
     AnimationFrame, InfoPluginRequest, InfoPluginResponse, LogoAnimationRequest,
     LogoAnimationResponse,
 };
+use crate::write_plugin_description;
 use serde::de::DeserializeOwned;
 
 #[derive(Debug, Clone, PartialEq)]
@@ -36,12 +37,54 @@ impl<T> InfoPluginInput<T> {
 pub fn read_logo_animation_request() -> Result<LogoAnimationRequest> {
     let request: LogoAnimationRequest = read_json_from_stdin()?;
     request.validate()?;
+    if request.operation == crate::PluginOperation::Describe {
+        write_plugin_description(&crate::PluginDescription::new(
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.name.as_str())
+                .unwrap_or_default(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.version.as_str())
+                .unwrap_or_default(),
+            request.kind.clone(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.description.as_str())
+                .unwrap_or_default(),
+        ))?;
+        std::process::exit(0);
+    }
     Ok(request)
 }
 
 pub fn read_info_plugin_request<T: DeserializeOwned>() -> Result<InfoPluginInput<T>> {
     let request: InfoPluginRequest = read_json_from_stdin()?;
     request.validate()?;
+    if request.operation == crate::PluginOperation::Describe {
+        write_plugin_description(&crate::PluginDescription::new(
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.name.as_str())
+                .unwrap_or_default(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.version.as_str())
+                .unwrap_or_default(),
+            request.kind.clone(),
+            request
+                .admin
+                .as_ref()
+                .map(|a| a.description.as_str())
+                .unwrap_or_default(),
+        ))?;
+        std::process::exit(0);
+    }
     let args = request.parse_args()?;
 
     Ok(InfoPluginInput { request, args })

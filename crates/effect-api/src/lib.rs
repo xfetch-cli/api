@@ -17,7 +17,32 @@ pub use io::{
     parse_json_slice, parse_json_str, read_json_from_stdin, to_json_vec, write_json_to_stdout,
 };
 pub use protocol::{
-    EffectArgs, EffectFrame, EffectKind, EffectRequest, EffectResponse, KIND_EFFECT,
-    PROTOCOL_VERSION,
+    AdminInfo, EffectArgs, EffectDescription, EffectFrame, EffectKind, EffectOperation,
+    EffectRequest, EffectResponse, KIND_EFFECT, PROTOCOL_VERSION,
 };
 pub use timeout::{TimedOut, with_timeout};
+
+/// Writes an effect description to stdout.
+pub fn write_effect_description(description: &EffectDescription) -> Result<()> {
+    crate::io::write_json_to_stdout(description)
+}
+
+/// Answers a `describe` request using the addon's Cargo metadata.
+#[macro_export]
+macro_rules! describe_if_requested {
+    ($request:expr, $kind:expr) => {
+        if $request.operation == $crate::EffectOperation::Describe {
+            let description = $crate::EffectDescription::new(
+                env!("CARGO_PKG_NAME"),
+                env!("CARGO_PKG_VERSION"),
+                $kind,
+                env!("CARGO_PKG_DESCRIPTION"),
+            );
+            if let Err(err) = $crate::write_effect_description(&description) {
+                eprintln!("{}", err);
+                std::process::exit(1);
+            }
+            return;
+        }
+    };
+}

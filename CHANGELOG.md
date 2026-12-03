@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Added
+
+- Plugin, effect and command requests now accept an optional `operation`
+  (`apply` or `describe`) and `admin` metadata. The standard Rust entrypoints
+  answer `describe` automatically with name, version, kind and description.
+- Config-provider extensions can now receive `operation` (`apply` or
+  `describe`) and an optional `resource` id. Responses may include
+  `resources: [{ id, name, path, kind, writable, metadata }]`; existing
+  requests/responses without these optional fields keep working.
+- Bumped `xfetch-plugin-api`, `xfetch-effect-api`, `xfetch-command-api` and
+  `xfetch-extension-api` to `0.3.2`.
+
 ### Changed
 
 - Relicensed the API crates under GPL-3.0-only with an additional permission

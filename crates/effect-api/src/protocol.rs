@@ -76,6 +76,49 @@ impl From<xfetch_api_common::Frame> for EffectFrame {
 /// The content lines handed to the effect, as rendered by the core (icon +
 /// value per line). The effect transforms them into per-frame states; the last
 /// frame should reach the original (final) content.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum EffectOperation {
+    #[default]
+    Apply,
+    Describe,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq, Default)]
+pub struct AdminInfo {
+    pub name: String,
+    pub version: String,
+    pub description: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct EffectDescription {
+    pub name: String,
+    pub version: String,
+    pub kind: String,
+    #[serde(default)]
+    pub description: String,
+    #[serde(default)]
+    pub options: Vec<String>,
+}
+
+impl EffectDescription {
+    pub fn new(
+        name: impl Into<String>,
+        version: impl Into<String>,
+        kind: impl Into<String>,
+        description: impl Into<String>,
+    ) -> Self {
+        Self {
+            name: name.into(),
+            version: version.into(),
+            kind: kind.into(),
+            description: description.into(),
+            options: Vec::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct EffectRequest {
     pub version: u32,
@@ -83,6 +126,10 @@ pub struct EffectRequest {
     pub lines: Vec<String>,
     #[serde(default)]
     pub args: EffectArgs,
+    #[serde(default)]
+    pub operation: EffectOperation,
+    #[serde(default)]
+    pub admin: Option<AdminInfo>,
 }
 
 impl EffectRequest {
@@ -92,6 +139,8 @@ impl EffectRequest {
             kind: KIND_EFFECT.to_string(),
             lines,
             args,
+            operation: EffectOperation::Apply,
+            admin: None,
         }
     }
 
@@ -155,6 +204,8 @@ mod tests {
             kind: "logo_animation".to_string(),
             lines: Vec::new(),
             args: EffectArgs::default(),
+            operation: EffectOperation::Apply,
+            admin: None,
         };
 
         assert!(matches!(

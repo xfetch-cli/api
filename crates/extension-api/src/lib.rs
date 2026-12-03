@@ -20,5 +20,5 @@ pub use io::{
 pub use timeout::{TimedOut, with_timeout};
 pub use types::{
     ConfigProviderRequest, ConfigProviderResponse, EXTENSION_PROTOCOL_VERSION, ExtensionKind,
-    KIND_CONFIG_PROVIDER, PROTOCOL_VERSION,
+    KIND_CONFIG_PROVIDER, PROTOCOL_VERSION, ProviderOperation, ProviderResource,
 };

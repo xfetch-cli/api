@@ -22,6 +22,7 @@
   <li><code>LogoAnimationResponse</code></li>
   <li><code>InfoPluginRequest</code></li>
   <li><code>InfoPluginResponse</code></li>
+  <li><code>PluginOperation</code>, <code>PluginDescription</code>, <code>AdminInfo</code></li>
 </ul>
 
 <h2>Entrypoints</h2>
@@ -33,6 +34,13 @@
   <li><code>write_logo_animation_frames()</code></li>
   <li><code>write_info_lines()</code></li>
 </ul>
+
+<p>
+  The <code>read_*_request</code> entrypoints answer
+  <code>operation: "describe"</code> automatically with the addon name,
+  version, kind and description supplied by the core. Plugin code that only
+  implements <code>apply</code> needs no extra branching.
+</p>
 
 <h2>Error Handling</h2>
 
