@@ -1,5 +1,7 @@
 //! Shared plugin protocol, validation, and entrypoint helpers for xfetch.
 
+#![forbid(unsafe_code)]
+
 pub mod entrypoints;
 pub mod error;
 pub mod io;

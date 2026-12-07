@@ -12,6 +12,7 @@
   <li><code>effect</code></li>
   <li><code>config_provider</code> (extension protocol)</li>
   <li><code>command</code> (CLI command protocol; plain-text response)</li>
+  <li><code>layer</code> (top-level commands and fetch hooks; JSON response)</li>
 </ul>
 
 <h2>Logo Animation Request</h2>
@@ -43,7 +44,7 @@
 <h2>Admin Describe</h2>
 
 <p>
-  Plugin, effect and command requests accept an optional
+  Plugin, effect, command and layer requests accept an optional
   <code>operation</code> field. <code>apply</code> is the default; the core uses
   <code>describe</code> to read administration metadata without changing the
   fetch. The <code>admin</code> object is supplied by the core from the
@@ -72,10 +73,10 @@
 
 <p>
   The same request shape works for <code>logo_animation</code>,
-  <code>effect</code> and <code>command</code> kinds. Effect and plugin
-  responses may add <code>options</code>; command descriptions also expose
-  <code>usage</code>. Omitting <code>operation</code> keeps the historical
-  behavior.
+  <code>effect</code>, <code>command</code> and <code>layer</code> kinds.
+  Effect and plugin responses may add <code>options</code>; command and layer
+  descriptions also expose <code>usage</code>. Omitting
+  <code>operation</code> keeps the historical behavior.
 </p>
 
 <h2>Info Provider Request</h2>
@@ -203,6 +204,49 @@ stars: 1234
 <p>
   The core prints the response as-is unless a layout is requested. Lines are
   separated by <code>\n</code>; stderr is reserved for diagnostics.
+</p>
+
+<h2>Layer Request</h2>
+
+<p>
+  Layers are invoked directly as <code>xfetch &lt;layer&gt; [argv...]</code>.
+  They also receive <code>pre_fetch</code> and <code>post_render</code>
+  operations when the user enables them in the <code>layers</code> config
+  list. Every layer operation uses a JSON response.
+</p>
+
+<pre><code class="language-json">{
+  "version": 1,
+  "kind": "layer",
+  "layer": "demo",
+  "operation": "pre_fetch",
+  "command": "",
+  "argv": [],
+  "cwd": "/home/user/project",
+  "env": {},
+  "args": { "mode": "compact" },
+  "config": { "layout": "section", "modules": ["os", "kernel"] },
+  "lines": null,
+  "admin": null
+}</code></pre>
+
+<h2>Layer Response</h2>
+
+<pre><code class="language-json">{
+  "exit_code": 0,
+  "stdout": "",
+  "stderr": "",
+  "render": false,
+  "config": { "layout": "minimal", "modules": ["os"] },
+  "lines": null
+}</code></pre>
+
+<p>
+  <code>pre_fetch</code> returns a replacement <code>config</code>;
+  <code>post_render</code> returns replacement <code>lines</code>. Command
+  responses use <code>stdout</code>, <code>stderr</code>,
+  <code>exit_code</code> and <code>render</code>. Hook failures are reported
+  and skipped, so a broken layer cannot abort the fetch.
 </p>
 
 <h2>WebAssembly Guests</h2>

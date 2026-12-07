@@ -16,10 +16,11 @@
 <ul>
   <li><code>crates/effect-api/examples/simple-effect.rs</code></li>
   <li><code>crates/extension-api/examples/simple-extension.rs</code></li>
+  <li><code>crates/layer-api/examples/simple-layer.rs</code></li>
 </ul>
 
 <p>
-  Both build with <code>cargo build --workspace --examples</code>.
+  They build with <code>cargo build --workspace --examples</code>.
 </p>
 
 <h2>Effect Implementations</h2>

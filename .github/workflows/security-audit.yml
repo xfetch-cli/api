@@ -32,9 +32,5 @@ jobs:
       - name: Install cargo-audit
         run: cargo install cargo-audit --version 0.22.2 --locked
 
-      # api does not commit a Cargo.lock, so generate one for scanning only.
-      - name: Generate lockfile
-        run: cargo generate-lockfile
-
       - name: Audit dependencies
         run: cargo audit --deny warnings

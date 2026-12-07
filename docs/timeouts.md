@@ -18,8 +18,9 @@
 
 <p>
   The implementation is shared by <code>xfetch-api-common</code> and
-  re-exported from all three crates (<code>xfetch-plugin-api</code>,
-  <code>xfetch-extension-api</code>, <code>xfetch-effect-api</code>), which
+  re-exported from the protocol crates (<code>xfetch-plugin-api</code>,
+  <code>xfetch-extension-api</code>, <code>xfetch-effect-api</code>,
+  <code>xfetch-command-api</code> and <code>xfetch-layer-api</code>), which
   expose the same helper:
 </p>
 
