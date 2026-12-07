@@ -18,9 +18,9 @@ if ! rustup target list --installed | grep -q "^${TARGET}$"; then
 fi
 
 echo "==> cargo check --target ${TARGET}"
-cargo check --target "${TARGET}"
+cargo check --locked --target "${TARGET}"
 
 echo "==> cargo clippy --target ${TARGET} -- -D warnings"
-cargo clippy --target "${TARGET}" -- -D warnings
+cargo clippy --locked --target "${TARGET}" -- -D warnings
 
 echo "==> Windows CI OK (check + clippy only; tests need a Windows host)"

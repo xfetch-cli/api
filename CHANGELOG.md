@@ -1,5 +1,46 @@
 # Changelog
 
+## 2026-12-07 — v0.3.3
+
+### Added
+
+- New `layer` contract: `xfetch-layer-api` provides the JSON request,
+  response and description types plus stdin/stdout helpers for layers.
+  Layers are invoked directly as `xfetch <layer> [args...]` and can also run
+  `pre_fetch` (config replacement) and `post_render` (content-line
+  replacement) hooks when enabled in the core `layers` config list.
+- New `layer` world in `wit/xfetch-runtime.wit` for component guests.
+- New `docs/layer-sdk.md` with the protocol, hook lifecycle, Rust, native and
+  component examples.
+
+### Security
+
+- Bumped the minimum `serde_json` dependency to `1.0.157` across the
+  workspace. This fixes RUSTSEC-2026-0649 (RawValue deserialization skips
+  validation) and RUSTSEC-2026-0650 (stack overflow when parsing untrusted
+  `Value` input).
+- The protocol crates now declare `#![forbid(unsafe_code)]`. `xfetch-guest-api`
+  remains the only crate with unsafe code because it implements the wasm host
+  ABI.
+- `SECURITY.md` now covers all seven crates, the guest ABI and the dependency
+  policy.
+
+### Compatibility
+
+- The JSON protocol remains version `1`; the WIT package remains
+  `xfetch:runtime@0.1.0`. Existing plugin, effect, extension and command
+  contracts are unchanged.
+- `xfetch-layer-api` is additive and versioned independently at `0.3.3`.
+
+### Maintenance
+
+- Bumped the crate versions: `xfetch-api-common` and `xfetch-guest-api` to
+  `0.3.2`; `xfetch-plugin-api`, `xfetch-effect-api`,
+  `xfetch-extension-api` and `xfetch-command-api` to `0.3.3`;
+  `xfetch-layer-api` to `0.3.3`.
+- Committed `Cargo.lock`. CI now builds with `--locked` and the security audit
+  uses the committed lockfile instead of generating a temporary one.
+
 ## 2026-12-03 — v0.3.2
 
 ### Added

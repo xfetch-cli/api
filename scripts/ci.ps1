@@ -6,12 +6,12 @@ Write-Host "==> cargo fmt --check"
 cargo fmt --all --check
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "==> cargo clippy --all-targets -- -D warnings"
-cargo clippy --all-targets -- -D warnings
+Write-Host "==> cargo clippy --locked --all-targets -- -D warnings"
+cargo clippy --locked --all-targets -- -D warnings
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "==> cargo test"
-cargo test
+cargo test --locked
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "==> CI OK"

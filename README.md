@@ -8,7 +8,7 @@
 </p>
 
 <p>
-  The current release line is <strong>0.3.2</strong>. It keeps the JSON
+  The current release line is <strong>0.3.3</strong>. It keeps the JSON
   protocol at version <code>1</code> and the WIT at
   <code>xfetch:runtime@0.1.0</code>; the changes are additive.
 </p>
@@ -22,7 +22,8 @@
   <li><code>crates/effect-api</code>: shared protocol crate for xfetch effects (intro animations over the info lines).</li>
   <li><code>crates/guest-api</code>: host-call helpers for WebAssembly guests (<code>http_request</code>, <code>exec</code>, <code>log</code>, <code>protocol_version</code>).</li>
   <li><code>crates/command-api</code>: shared protocol crate for CLI command addons.</li>
-  <li><code>wit/xfetch-runtime.wit</code>: component-model contract (<code>plugin</code>, <code>effect</code>, <code>extension</code> and <code>command</code> worlds).</li>
+  <li><code>crates/layer-api</code>: shared protocol crate for layers (top-level commands and fetch-pipeline hooks).</li>
+  <li><code>wit/xfetch-runtime.wit</code>: component-model contract (<code>plugin</code>, <code>effect</code>, <code>extension</code>, <code>command</code> and <code>layer</code> worlds).</li>
   <li><code>docs/</code>: focused documentation for setup, protocol, SDK usage, wasm guests, and examples.</li>
   <li><code>crates/*/examples/</code>: minimal plugin, effect and extension binaries that compile against the public crates.</li>
 </ul>
@@ -67,7 +68,20 @@
   request on stdin and plain text on stdout.
 </p>
 
-<h2>Documentation</h2>
+  <h2>Layer API</h2>
+
+  <p>
+    <code>crates/layer-api</code> (<code>xfetch-layer-api</code>) is the
+    contract for layers: complete features installed as
+    <code>xfetch-layer-&lt;name&gt;</code> and invoked directly as
+    <code>xfetch &lt;name&gt;</code>. Layers can also hook the fetch pipeline
+    (<code>pre_fetch</code> config replacement and <code>post_render</code>
+    content replacement) when the user enables them in the
+    <code>layers</code> config list. Components use the <code>layer</code>
+    world in the WIT package.
+  </p>
+
+  <h2>Documentation</h2>
 
 <ul>
   <li><a href="./docs/README.md">Documentation Index</a></li>
@@ -77,6 +91,7 @@
   <li><a href="./docs/extension-sdk.md">Extension SDK</a></li>
   <li><a href="./docs/effect-sdk.md">Effect SDK</a></li>
   <li><a href="./docs/command-sdk.md">Command SDK</a></li>
+  <li><a href="./docs/layer-sdk.md">Layer SDK</a></li>
   <li><a href="./docs/examples.md">Examples</a></li>
 </ul>
 
@@ -86,7 +101,7 @@
   <li>This repository owns shared contracts, not end-user config files.</li>
   <li>Official plugins are expected to use the same public SDK as external plugins.</li>
   <li>Protocol changes should land here first and then be adopted by the core and plugin repos.</li>
-  <li>Publishing order: <code>xfetch-api-common</code> first, then <code>xfetch-plugin-api</code>, <code>xfetch-extension-api</code>, <code>xfetch-effect-api</code> and <code>xfetch-command-api</code>; <code>xfetch-guest-api</code> is independent.</li>
+  <li>Publishing order: <code>xfetch-api-common</code> first, then <code>xfetch-plugin-api</code>, <code>xfetch-extension-api</code>, <code>xfetch-effect-api</code>, <code>xfetch-command-api</code> and <code>xfetch-layer-api</code>; <code>xfetch-guest-api</code> is independent.</li>
 </ul>
 
 <h2>License</h2>
@@ -94,8 +109,9 @@
 <p>
   The API crates are licensed under GPL-3.0-only, with an additional
   permission under GNU GPL version 3 section 7: addon code (plugins,
-  extensions, effects or commands) that links or combines with the API is not
-  required to be GPL and remains under the license declared by its author.
+  extensions, effects, commands or layers) that links or combines with the API
+  is not required to be GPL and remains under the license declared by its
+  author.
   This includes addons authored outside the xfetch project, including addons
   with external contributions. First-party addons authored by xscriptor are
   GPL-3.0-only. The API code itself, and modifications to it, remain

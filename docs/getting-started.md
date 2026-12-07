@@ -1,13 +1,14 @@
 # Getting Started
 
 <p>
-  This repository hosts five public crates: <code>xfetch-api-common</code>
+  This repository hosts seven public crates: <code>xfetch-api-common</code>
   (shared protocol/IO/timeout primitives), <code>xfetch-plugin-api</code>
   (plugins), <code>xfetch-extension-api</code> (extensions),
-  <code>xfetch-effect-api</code> (effects), and <code>xfetch-guest-api</code>
-  (host calls for WebAssembly guests). The component protocol lives in
-  <code>wit/xfetch-runtime.wit</code>. The current release line is
-  <strong>0.3.2</strong>.
+  <code>xfetch-effect-api</code> (effects), <code>xfetch-command-api</code>
+  (CLI commands), <code>xfetch-layer-api</code> (layers), and
+  <code>xfetch-guest-api</code> (host calls for WebAssembly guests). The
+  component protocol lives in <code>wit/xfetch-runtime.wit</code>. The current
+  release line is <strong>0.3.3</strong>.
 </p>
 
 <h2>Git Dependency</h2>
@@ -18,6 +19,8 @@ xfetch-plugin-api = { git = "https://github.com/xfetch-cli/api", package = "xfet
 xfetch-api-common = { git = "https://github.com/xfetch-cli/api", package = "xfetch-api-common" }
 xfetch-extension-api = { git = "https://github.com/xfetch-cli/api", package = "xfetch-extension-api" }
 xfetch-effect-api = { git = "https://github.com/xfetch-cli/api", package = "xfetch-effect-api" }
+xfetch-command-api = { git = "https://github.com/xfetch-cli/api", package = "xfetch-command-api" }
+xfetch-layer-api = { git = "https://github.com/xfetch-cli/api", package = "xfetch-layer-api" }
 </code></pre>
 
 <h2>Local Development</h2>
@@ -32,14 +35,17 @@ serde = { version = "1", features = ["derive"] }
 xfetch-plugin-api = { path = "../api/crates/plugin-api" }
 xfetch-extension-api = { path = "../api/crates/extension-api" }
 xfetch-effect-api = { path = "../api/crates/effect-api" }
+xfetch-command-api = { path = "../api/crates/command-api" }
+xfetch-layer-api = { path = "../api/crates/layer-api" }
 </code></pre>
 
 <h2>Runtime Model</h2>
 
 <p>
-  Plugins, extensions and effects are standalone executables. The core writes
-  one JSON request to <code>stdin</code>, the program reads it, and writes one
-  JSON response to <code>stdout</code>.
+  Plugins, extensions, effects, commands and layers are standalone
+  executables. The core writes one JSON request to <code>stdin</code>, the
+  program reads it, and writes one response to <code>stdout</code> (JSON for
+  plugins, extensions, effects and layers; plain text for commands).
 </p>
 
 <p>
@@ -56,6 +62,8 @@ xfetch-effect-api = { path = "../api/crates/effect-api" }
   <li>See <a href="./plugin-sdk.md">Plugin SDK</a> for the plugin API.</li>
   <li>See <a href="./extension-sdk.md">Extension SDK</a> for the extension API.</li>
   <li>See <a href="./effect-sdk.md">Effect SDK</a> for the effect API.</li>
+  <li>See <a href="./command-sdk.md">Command SDK</a> for CLI command addons.</li>
+  <li>See <a href="./layer-sdk.md">Layer SDK</a> for top-level layer features.</li>
   <li>See <a href="./protocol.md">Protocol Reference</a> for the wire formats.</li>
   <li>See <a href="./examples.md">Examples</a> for minimal implementations.</li>
 </ul>
