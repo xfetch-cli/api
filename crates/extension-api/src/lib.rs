@@ -3,6 +3,8 @@
 //! Extensions are standalone binaries that communicate with xfetch through a
 //! JSON stdin/stdout protocol, separate from the plugin and effect systems.
 
+#![forbid(unsafe_code)]
+
 pub mod entrypoints;
 pub mod error;
 pub mod io;

@@ -1,6 +1,6 @@
 [package]
 name = "xfetch-plugin-api"
-version = "0.3.2"
+version = "0.3.3"
 edition = "2024"
 license = "GPL-3.0-only"
 license-file = "../../LICENSE"
@@ -8,6 +8,6 @@ description = "Shared plugin protocol types and IO helpers for xfetch"
 repository = "https://github.com/xfetch-cli/api"
 
 [dependencies]
-xfetch-api-common = { version = "0.3.1", path = "../common" }
+xfetch-api-common = { version = "0.3.2", path = "../common" }
 serde = { version = "1.0.228", features = ["derive"] }
-serde_json = "1.0.148"
+serde_json = "1.0.157"

@@ -5,6 +5,8 @@
 //! (each a delay plus the transformed lines) that the core plays before
 //! settling on the final content.
 
+#![forbid(unsafe_code)]
+
 pub mod entrypoints;
 pub mod error;
 pub mod io;

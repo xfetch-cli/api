@@ -696,7 +696,8 @@ Additional permission under GNU GPL version 3 section 7
 
 As a special exception, the copyright holder of the xfetch API crates grants
 you additional permission to link or combine these crates with addon code
-(plugins, extensions, effects or commands) and to convey the resulting work.
+(plugins, extensions, effects, commands or layers) and to convey the resulting
+work.
 The addon code is not required to be licensed under the GNU GPL; it remains
 under the license declared by its author. This includes addons authored
 outside the xfetch project, including addons with external contributions.

@@ -4,6 +4,8 @@
 //! commands may also use process arguments; wasm commands read the JSON
 //! request from stdin (or from the component `run` request string).
 
+#![forbid(unsafe_code)]
+
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::io::{Read, Write};

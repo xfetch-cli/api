@@ -1,8 +1,8 @@
 # WebAssembly Guests
 
 <p>
-  xfetch can run plugins, effects, extensions and command addons compiled to
-  WebAssembly. This
+  xfetch can run plugins, effects, extensions, command addons and layers
+  compiled to WebAssembly. This
   guide covers the authoring side; the runtime reference (manifest schema and
   CLI tooling) lives in the core repository at
   <code>xfetch/docs/WASM.md</code>.
@@ -37,8 +37,9 @@
 
 <p>
   Command guests use the <code>command</code> world. The request string is JSON;
-  the response is plain text lines. Core modules read the JSON request from
-  stdin and write text to stdout.
+  the response is plain text lines. Layer guests use the <code>layer</code>
+  world and return a JSON <code>LayerResponse</code> object. Core modules read
+  the JSON request from stdin and write the response to stdout.
 </p>
 
 <h2>Rust Core Modules</h2>
@@ -134,8 +135,9 @@ class WitWorld:
 <pre><code class="language-bash">componentize-py -d path/to/api/wit -w plugin componentize app -p . -o dist/app.wasm</code></pre>
 
 <p>
-  Use <code>-w effect</code> or <code>-w extension</code> for the other
-  contracts; the exported method is always <code>run</code>.
+  Use <code>-w effect</code>, <code>-w extension</code>,
+  <code>-w command</code> or <code>-w layer</code> for the other contracts;
+  the exported method is always <code>run</code>.
 </p>
 
 <h2>Go Core Modules</h2>
@@ -174,9 +176,10 @@ void _start(void) {
 <h2>Manifest</h2>
 
 <p>
-  Ship an <code>xfetch-plugin.json</code>, <code>xfetch-effect.json</code> or
-  <code>xfetch-extension.json</code> next to the source. The installer copies
-  it beside the artifact. Minimal example:
+  Ship an <code>xfetch-plugin.json</code>, <code>xfetch-effect.json</code>,
+  <code>xfetch-extension.json</code>, <code>xfetch-command.json</code> or
+  <code>xfetch-layer.json</code> next to the source. The installer copies it
+  beside the artifact. Minimal example:
 </p>
 
 <pre><code class="language-json">{

@@ -27,9 +27,11 @@ When reporting a security issue, please provide:
 
 ## Scope
 
-The `api` repository publishes `xfetch-plugin-api`, `xfetch-extension-api` and
-`xfetch-effect-api` — the single source of truth for the wire protocols. Because every
-consumer depends on these crates, a flaw here is systemic:
+The `api` repository publishes `xfetch-api-common`, `xfetch-plugin-api`,
+`xfetch-extension-api`, `xfetch-effect-api`, `xfetch-command-api`,
+`xfetch-layer-api` and `xfetch-guest-api` — the single source of truth for the
+wire protocols and the wasm host bridge. Because every consumer depends on
+these crates, a flaw here is systemic:
 
 - **Parsing of untrusted input**: deserialization panics, stack overflows or hangs on
   malformed requests/responses (serde structs must handle arbitrary input gracefully).
@@ -40,3 +42,30 @@ consumer depends on these crates, a flaw here is systemic:
   vulnerability.
 - **Supply chain**: dependency changes that could be abused through the crates' popularity
   (suspicious new dependencies or build scripts).
+- **Guest ABI**: pointer/length handling, guest memory allocation and host-call
+  parsing in `xfetch-guest-api`.
+
+The protocol crates except `xfetch-guest-api` declare
+`#![forbid(unsafe_code)]`. `xfetch-guest-api` contains the wasm ABI and unsafe
+blocks required to negotiate guest memory with the host.
+
+## Dependency Security
+
+The API workspace is intentionally dependency-light:
+
+- runtime dependencies are `serde`, `serde_json` and `base64`;
+- there are no network, TLS, compression or async runtimes in these crates;
+- the crates do not use `build.rs` and do not execute network code at build
+  time;
+- `cargo audit --deny warnings` runs on push, pull request and weekly via
+  `.github/workflows/security-audit.yml`;
+- Dependabot updates Cargo and GitHub Actions dependencies weekly;
+- the audit workflow installs a pinned `cargo-audit` 0.22.2 and audits the
+  committed `Cargo.lock`;
+- CI builds run with `--locked` so the committed dependency graph is the one
+  that is tested and audited.
+
+Consumers should commit their own `Cargo.lock` and run `cargo audit` as part of
+their release process. A new dependency, build script or proc-macro dependency
+requires an explicit review of its source, license, maintenance and release
+history before adoption.
